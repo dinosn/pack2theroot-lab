@@ -36,3 +36,15 @@ services:
     volumes:
       - ./scripts:/opt/lab:ro
     command: ["/opt/lab-entrypoint.sh"]
+
+  exploit:
+    build:
+      context: ./exploit
+      dockerfile: Dockerfile
+    image: pack2theroot-lab/exploit:latest
+    container_name: pack2theroot-exploit
+    hostname: pack2theroot-exploit
+    tty: true
+    stdin_open: true
+    privileged: true       # required for dbus + polkitd + packagekitd stack
+    command: ["--auto"]    # runs the TOCTOU exploit automatically; remove for manual

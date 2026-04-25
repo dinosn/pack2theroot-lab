@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" font-family="'SF Mono','Menlo','Consolas',monospace">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1b26"/>
+      <stop offset="100%" stop-color="#16161e"/>
+    </linearGradient>
+    <linearGradient id="titlebar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a2b3d"/>
+      <stop offset="100%" stop-color="#1f2030"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Terminal window -->
+  <rect width="900" height="620" rx="10" fill="url(#bg)" stroke="#3b3d57" stroke-width="1"/>
+
+  <!-- Title bar -->
+  <rect width="900" height="36" rx="10" fill="url(#titlebar)"/>
+  <rect y="26" width="900" height="10" fill="url(#titlebar)"/>
+  <circle cx="20" cy="18" r="6" fill="#ff5f57"/>
+  <circle cx="40" cy="18" r="6" fill="#febc2e"/>
+  <circle cx="60" cy="18" r="6" fill="#28c840"/>
+  <text x="450" y="23" text-anchor="middle" fill="#787c99" font-size="13">Step 1: Docker Build</text>
+
+  <!-- Terminal content -->
+  <text y="60" fill="#7aa2f7" font-size="13">
+    <tspan x="20" dy="0">$ </tspan><tspan fill="#c0caf5">cd out/cve-2026-41651</tspan>
+  </text>
+  <text y="82" fill="#7aa2f7" font-size="13">
+    <tspan x="20" dy="0">$ </tspan><tspan fill="#c0caf5">docker build -t cve-2026-41651 .</tspan>
+  </text>
+
+  <text y="108" fill="#565f89" font-size="12">
+    <tspan x="20" dy="0">[+] Building 2/2</tspan>
+  </text>
+
+  <!-- Stage 1 box -->
+  <rect x="20" y="126" width="860" height="195" rx="6" fill="#1e1f2e" stroke="#3d59a1" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="36" y="148" fill="#3d59a1" font-size="12" font-weight="bold">STAGE 1 — builder (compile vulnerable PackageKit)</text>
+
+  <text fill="#9ece6a" font-size="12">
+    <tspan x="36" y="172"> #1 [builder 1/6] FROM ubuntu:24.04</tspan>
+    <tspan x="36" dy="20"> #2 [builder 2/6] RUN apt-get install ... meson ninja gcc</tspan>
+    <tspan x="36" dy="20"> #3 [builder 3/6] RUN git clone PackageKit &amp;&amp; git checkout 2149735</tspan>
+    <tspan x="36" dy="20"> #4 [builder 4/6] RUN sed -i 's/g_assert.../if (...) return;/'</tspan>
+    <tspan x="36" dy="20"> #5 [builder 5/6] RUN meson setup builddir -Dpackaging_backend=apt</tspan>
+    <tspan x="36" dy="20"> #6 [builder 6/6] RUN ninja -C builddir &amp;&amp; DESTDIR=/install ninja install</tspan>
+  </text>
+
+  <!-- Arrow -->
+  <line x1="450" y1="326" x2="450" y2="348" stroke="#bb9af7" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bb9af7"/></marker></defs>
+
+  <!-- Stage 2 box -->
+  <rect x="20" y="348" width="860" height="215" rx="6" fill="#1e1f2e" stroke="#e0af68" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="36" y="370" fill="#e0af68" font-size="12" font-weight="bold">STAGE 2 — runtime (minimal image with exploit)</text>
+
+  <text fill="#9ece6a" font-size="12">
+    <tspan x="36" y="394"> #7  [stage2 1/8] FROM ubuntu:24.04</tspan>
+    <tspan x="36" dy="20"> #8  [stage2 2/8] RUN apt-get install ... dbus policykit-1 gcc</tspan>
+    <tspan x="36" dy="20"> #9  [stage2 3/8] COPY --from=builder /install/ /</tspan>
+    <tspan x="36" dy="20"> #10 [stage2 4/8] RUN useradd -m victim</tspan>
+    <tspan x="36" dy="20"> #11 [stage2 5/8] COPY src/cve-2026-41651.c + Makefile</tspan>
+    <tspan x="36" dy="20"> #12 [stage2 6/8] RUN make &amp;&amp; chmod +x cve-2026-41651</tspan>
+    <tspan x="36" dy="20"> #13 [stage2 7/8] COPY entrypoint.sh /entrypoint.sh</tspan>
+    <tspan x="36" dy="20"> #14 [stage2 8/8] ENTRYPOINT ["/entrypoint.sh"]</tspan>
+  </text>
+
+  <!-- Final status -->
+  <text x="20" y="590" fill="#9ece6a" font-size="13" font-weight="bold">
+    ✓ Built image cve-2026-41651 (vulnerable PackageKit 1.3.4 + exploit)
+  </text>
+</svg>

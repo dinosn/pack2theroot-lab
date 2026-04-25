@@ -12,13 +12,23 @@
   - CVSS 3.1: 8.8 (HIGH)
   - Discovery: Deutsche Telekom Security GmbH Red Team, assisted by
     Claude Opus (Anthropic)
-  - Technical root-cause deferred; IOC published
 
 - **Upstream fix — PackageKit 1.3.5 release**
   <https://github.com/PackageKit/PackageKit/releases/tag/v1.3.5>
 
-- **NVD — CVE-2026-41651** (once populated)
+- **Fix commit — `76cfb675`**
+  <https://github.com/PackageKit/PackageKit/commit/76cfb675fb31acc3ad5595d4380bfff56d2a8697>
+
+- **NVD — CVE-2026-41651**
   <https://nvd.nist.gov/vuln/detail/CVE-2026-41651>
+
+- **GitHub Security Advisory — GHSA-f55j-vvr9-69xv**
+  <https://github.com/PackageKit/PackageKit/security/advisories/GHSA-f55j-vvr9-69xv>
+
+## Public PoC
+
+- **Vozec/CVE-2026-41651** — C exploit with Dockerfile
+  <https://github.com/Vozec/CVE-2026-41651>
 
 ## Distribution trackers
 
@@ -30,6 +40,8 @@
   <https://access.redhat.com/security/cve/CVE-2026-41651>
 - Fedora — updates via Koji (search for `PackageKit-1.3.5`)
   <https://koji.fedoraproject.org/>
+- Amazon Linux — ALAS
+  <https://explore.alas.aws.amazon.com/CVE-2026-41651.html>
 
 ## Secondary coverage
 
@@ -47,6 +59,8 @@
   <https://www.cyberkendra.com/2026/04/pack2theroot-flaw-lets-root-to-any.html>
 - RankIteo —
   <https://blog.rankiteo.com/debubufed1776933436-debian-fedora-ubuntu-vulnerability-april-2026/>
+- CVEReports technical analysis —
+  <https://cvereports.com/reports/CVE-2026-41651>
 
 ## PackageKit background reading
 

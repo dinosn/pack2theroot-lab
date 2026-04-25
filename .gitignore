@@ -9,5 +9,5 @@
 # Editor junk
 .vscode/
 .idea/
-# Any local PoC work done after disclosure
-exploit-local/
+# Compiled exploit binary (built inside Docker)
+exploit/cve-2026-41651

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="920" font-family="'SF Mono','Menlo','Consolas',monospace">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1b26"/>
+      <stop offset="100%" stop-color="#16161e"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#7aa2f7"/>
+    </marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f7768e"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9ece6a"/>
+    </marker>
+    <marker id="arr-yellow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#e0af68"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="920" rx="10" fill="url(#bg4)" stroke="#3b3d57" stroke-width="1"/>
+
+  <!-- Title -->
+  <text x="450" y="30" text-anchor="middle" fill="#bb9af7" font-size="16" font-weight="bold">CVE-2026-41651 — D-Bus Race Condition Sequence</text>
+  <text x="450" y="50" text-anchor="middle" fill="#565f89" font-size="12">How the three bugs chain together to achieve root</text>
+
+  <!-- Actor lifelines -->
+  <!-- Exploit (victim) -->
+  <rect x="60" y="70" width="130" height="30" rx="6" fill="#1e3a2e" stroke="#9ece6a" stroke-width="1.5"/>
+  <text x="125" y="90" text-anchor="middle" fill="#9ece6a" font-size="12" font-weight="bold">Exploit (uid=1000)</text>
+  <line x1="125" y1="100" x2="125" y2="880" stroke="#9ece6a" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- PackageKit daemon -->
+  <rect x="345" y="70" width="160" height="30" rx="6" fill="#3b2030" stroke="#f7768e" stroke-width="1.5"/>
+  <text x="425" y="90" text-anchor="middle" fill="#f7768e" font-size="12" font-weight="bold">packagekitd (uid=0)</text>
+  <line x1="425" y1="100" x2="425" y2="880" stroke="#f7768e" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- Polkit -->
+  <rect x="620" y="70" width="120" height="30" rx="6" fill="#283457" stroke="#7aa2f7" stroke-width="1.5"/>
+  <text x="680" y="90" text-anchor="middle" fill="#7aa2f7" font-size="12" font-weight="bold">polkitd</text>
+  <line x1="680" y1="100" x2="680" y2="880" stroke="#7aa2f7" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- GLib mainloop -->
+  <rect x="790" y="70" width="80" height="30" rx="6" fill="#2a2030" stroke="#bb9af7" stroke-width="1.5"/>
+  <text x="830" y="90" text-anchor="middle" fill="#bb9af7" font-size="12" font-weight="bold">GLib idle</text>
+  <line x1="830" y1="100" x2="830" y2="880" stroke="#bb9af7" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+
+  <!-- Step 0: CreateTransaction -->
+  <text x="20" y="136" fill="#565f89" font-size="10">0</text>
+  <line x1="125" y1="132" x2="415" y2="132" stroke="#7aa2f7" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="230" y="126" fill="#7aa2f7" font-size="10">CreateTransaction()</text>
+  <line x1="415" y1="148" x2="135" y2="148" stroke="#7aa2f7" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <text x="230" y="160" fill="#565f89" font-size="10">→ /org/.../Transaction/1 (state=NEW)</text>
+
+  <!-- Step 1: InstallFiles SIMULATE -->
+  <rect x="14" y="176" width="876" height="140" rx="4" fill="#1a2030" opacity="0.3"/>
+  <text x="20" y="196" fill="#e0af68" font-size="10" font-weight="bold">1</text>
+  <line x1="125" y1="192" x2="415" y2="192" stroke="#e0af68" stroke-width="2" marker-end="url(#arr-yellow)"/>
+  <text x="170" y="186" fill="#e0af68" font-size="11" font-weight="bold">InstallFiles(SIMULATE=0x4, dummy.deb)</text>
+
+  <!-- BUG label: BYPASS -->
+  <rect x="434" y="200" width="234" height="20" rx="3" fill="#3b2030"/>
+  <text x="440" y="214" fill="#f7768e" font-size="10">BYPASS: SIMULATE skips polkit entirely</text>
+
+  <text x="440" y="240" fill="#565f89" font-size="10">cached_transaction_flags = SIMULATE</text>
+  <text x="440" y="256" fill="#565f89" font-size="10">cached_full_paths = [dummy.deb]</text>
+  <text x="440" y="272" fill="#565f89" font-size="10">state: NEW → WAIT → READY</text>
+
+  <!-- g_idle_add -->
+  <line x1="425" y1="288" x2="820" y2="288" stroke="#bb9af7" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <text x="520" y="282" fill="#bb9af7" font-size="10">g_idle_add(pk_scheduler_run_idle_cb) — QUEUED</text>
+  <text x="520" y="306" fill="#565f89" font-size="9">priority 200 (low) — will fire AFTER D-Bus dispatch</text>
+
+  <!-- Step 2: InstallFiles NONE - THE RACE -->
+  <rect x="14" y="320" width="876" height="150" rx="4" fill="#2a1520" stroke="#f7768e" stroke-width="1.5"/>
+  <text x="20" y="340" fill="#f7768e" font-size="10" font-weight="bold">2</text>
+  <text x="810" y="340" fill="#f7768e" font-size="10" font-weight="bold">THE RACE</text>
+  <line x1="125" y1="340" x2="415" y2="340" stroke="#f7768e" stroke-width="2.5" marker-end="url(#arr-red)"/>
+  <text x="155" y="334" fill="#f7768e" font-size="11" font-weight="bold">InstallFiles(NONE=0x0, payload.deb)</text>
+
+  <!-- BUG 1 -->
+  <rect x="434" y="352" width="420" height="22" rx="3" fill="#3b2030"/>
+  <text x="440" y="368" fill="#f7768e" font-size="10" font-weight="bold">BUG 1: No state guard — overwrites cached_* unconditionally</text>
+
+  <text x="440" y="394" fill="#f7768e" font-size="10">cached_transaction_flags = NONE   (was SIMULATE)</text>
+  <text x="440" y="410" fill="#f7768e" font-size="10">cached_full_paths = [payload.deb] (was dummy.deb)</text>
+
+  <!-- BUG 2 -->
+  <rect x="434" y="420" width="420" height="22" rx="3" fill="#3b2030"/>
+  <text x="440" y="436" fill="#f7768e" font-size="10" font-weight="bold">BUG 2: set_state(WAITING_FOR_AUTH) silently dropped — state stays READY</text>
+
+  <text x="440" y="460" fill="#565f89" font-size="10">No error returned. Transaction looks normal. Flags poisoned.</text>
+
+  <!-- Step 3: GLib idle fires -->
+  <rect x="14" y="480" width="876" height="120" rx="4" fill="#1a2030" opacity="0.3"/>
+  <text x="20" y="500" fill="#bb9af7" font-size="10" font-weight="bold">3</text>
+
+  <!-- Idle fires -->
+  <line x1="830" y1="498" x2="435" y2="498" stroke="#bb9af7" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="530" y="492" fill="#bb9af7" font-size="11" font-weight="bold">idle fires → pk_transaction_run()</text>
+
+  <!-- BUG 3 -->
+  <rect x="434" y="508" width="420" height="22" rx="3" fill="#3b2030"/>
+  <text x="440" y="524" fill="#f7768e" font-size="10" font-weight="bold">BUG 3: Reads POISONED cached flags — NONE + payload.deb</text>
+
+  <text x="440" y="550" fill="#e0af68" font-size="10">Runs REAL install (not simulation) of payload.deb as ROOT</text>
+  <text x="440" y="566" fill="#e0af68" font-size="10">APT backend: dpkg --install payload.deb</text>
+  <text x="440" y="582" fill="#e0af68" font-size="10">→ postinst executes: install -m 4755 /bin/bash /tmp/.suid_bash</text>
+
+  <!-- Step 4: Result -->
+  <rect x="14" y="610" width="876" height="80" rx="4" fill="#1a2e1e" stroke="#9ece6a" stroke-width="2"/>
+  <text x="20" y="630" fill="#9ece6a" font-size="10" font-weight="bold">4</text>
+  <text x="50" y="630" fill="#9ece6a" font-size="14" font-weight="bold">ROOT ACHIEVED</text>
+
+  <text fill="#c0caf5" font-size="12">
+    <tspan x="50" y="654">/tmp/.suid_bash exists with mode 4755 (SUID root)</tspan>
+    <tspan x="50" y="672">victim runs: /tmp/.suid_bash -p → euid=0(root)</tspan>
+  </text>
+
+  <!-- Legend -->
+  <rect x="14" y="710" width="876" height="200" rx="6" fill="#1e1f2e" stroke="#565f89" stroke-width="1"/>
+  <text x="30" y="732" fill="#c0caf5" font-size="12" font-weight="bold">Why this is NOT a traditional race condition:</text>
+
+  <text fill="#c0caf5" font-size="11">
+    <tspan x="30" y="758">Both D-Bus messages are sent as fire-and-forget async calls and flushed to the</tspan>
+    <tspan x="30" dy="16">kernel socket buffer in one shot. The server's GLib main-loop processes them:</tspan>
+  </text>
+
+  <text fill="#7dcfff" font-size="11">
+    <tspan x="50" y="802">D-Bus message dispatch   → priority 0   (HIGH)  → processes Step 1 + Step 2</tspan>
+    <tspan x="50" dy="18">g_idle_add callback      → priority 200 (LOW)   → fires pk_transaction_run()</tspan>
+  </text>
+
+  <text fill="#c0caf5" font-size="11">
+    <tspan x="30" y="852">GLib guarantees priority 0 sources fire before priority 200 sources in the same</tspan>
+    <tspan x="30" dy="16">iteration. Both D-Bus messages always land before the idle — deterministic, not lucky.</tspan>
+  </text>
+
+  <text fill="#e0af68" font-size="11" font-weight="bold">
+    <tspan x="30" y="896">Reliability: 100%. No timing window. No retries needed. Works every time.</tspan>
+  </text>
+</svg>

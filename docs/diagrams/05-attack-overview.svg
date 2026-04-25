@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" font-family="'SF Mono','Menlo','Consolas',monospace">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1b26"/>
+      <stop offset="100%" stop-color="#16161e"/>
+    </linearGradient>
+    <marker id="a5" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7aa2f7"/>
+    </marker>
+    <marker id="a5r" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f7768e"/>
+    </marker>
+    <marker id="a5g" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#9ece6a"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="700" rx="10" fill="url(#bg5)" stroke="#3b3d57" stroke-width="1"/>
+
+  <!-- Title -->
+  <text x="450" y="32" text-anchor="middle" fill="#bb9af7" font-size="16" font-weight="bold">CVE-2026-41651 — Complete Attack Flow Overview</text>
+  <text x="450" y="52" fill="#565f89" font-size="11" text-anchor="middle">PackageKit 1.0.2–1.3.4 | CVSS 8.8 | Local Privilege Escalation via TOCTOU</text>
+
+  <!-- Left: Attacker side -->
+  <rect x="30" y="80" width="240" height="560" rx="8" fill="#1e1f2e" stroke="#9ece6a" stroke-width="1"/>
+  <text x="150" y="104" text-anchor="middle" fill="#9ece6a" font-size="13" font-weight="bold">Attacker (victim user)</text>
+  <text x="150" y="120" text-anchor="middle" fill="#565f89" font-size="10">uid=1000, no special privileges</text>
+
+  <!-- Right: System side -->
+  <rect x="620" y="80" width="250" height="560" rx="8" fill="#1e1f2e" stroke="#f7768e" stroke-width="1"/>
+  <text x="745" y="104" text-anchor="middle" fill="#f7768e" font-size="13" font-weight="bold">System (root)</text>
+  <text x="745" y="120" text-anchor="middle" fill="#565f89" font-size="10">packagekitd, polkitd, dbus</text>
+
+  <!-- Step 1: Build debs -->
+  <rect x="48" y="140" width="204" height="50" rx="6" fill="#283457"/>
+  <text x="150" y="160" text-anchor="middle" fill="#7aa2f7" font-size="11" font-weight="bold">1. Build .deb packages</text>
+  <text x="150" y="178" text-anchor="middle" fill="#565f89" font-size="9">dummy.deb (harmless) + payload.deb (SUID)</text>
+
+  <!-- Step 2: CreateTransaction -->
+  <rect x="48" y="206" width="204" height="36" rx="6" fill="#283457"/>
+  <text x="150" y="229" text-anchor="middle" fill="#7aa2f7" font-size="11">2. CreateTransaction()</text>
+  <line x1="252" y1="224" x2="620" y2="224" stroke="#7aa2f7" stroke-width="1.5" marker-end="url(#a5)"/>
+  <text x="436" y="218" text-anchor="middle" fill="#565f89" font-size="9">D-Bus → new transaction (state=NEW)</text>
+
+  <!-- Step 3: InstallFiles SIMULATE -->
+  <rect x="48" y="260" width="204" height="50" rx="6" fill="#2a3020"/>
+  <text x="150" y="278" text-anchor="middle" fill="#e0af68" font-size="11" font-weight="bold">3. InstallFiles(SIMULATE)</text>
+  <text x="150" y="298" text-anchor="middle" fill="#565f89" font-size="9">flags=0x4, path=dummy.deb</text>
+  <line x1="252" y1="280" x2="620" y2="280" stroke="#e0af68" stroke-width="2" marker-end="url(#a5)"/>
+
+  <!-- System processes step 3 -->
+  <rect x="638" y="260" width="214" height="64" rx="6" fill="#2a2030"/>
+  <text fill="#c0caf5" font-size="9">
+    <tspan x="648" y="278">SIMULATE → skip polkit</tspan>
+    <tspan x="648" dy="14">state: NEW → READY</tspan>
+    <tspan x="648" dy="14">g_idle_add() queued (pri 200)</tspan>
+  </text>
+
+  <!-- Step 4: InstallFiles NONE (THE ATTACK) -->
+  <rect x="48" y="338" width="204" height="50" rx="6" fill="#3b2030" stroke="#f7768e" stroke-width="1.5"/>
+  <text x="150" y="356" text-anchor="middle" fill="#f7768e" font-size="11" font-weight="bold">4. InstallFiles(NONE)</text>
+  <text x="150" y="376" text-anchor="middle" fill="#f7768e" font-size="9">flags=0x0, path=payload.deb</text>
+  <line x1="252" y1="362" x2="620" y2="362" stroke="#f7768e" stroke-width="2.5" marker-end="url(#a5r)"/>
+
+  <!-- System processes step 4 - BUGS -->
+  <rect x="638" y="338" width="214" height="90" rx="6" fill="#3b2030"/>
+  <text fill="#f7768e" font-size="9" font-weight="bold">
+    <tspan x="648" y="356">BUG 1: overwrites flags → NONE</tspan>
+    <tspan x="648" dy="14">BUG 1: overwrites path → payload</tspan>
+    <tspan x="648" dy="18">BUG 2: set_state() silently</tspan>
+    <tspan x="648" dy="14">dropped — state stays READY</tspan>
+    <tspan x="648" dy="14">No error, no auth check</tspan>
+  </text>
+
+  <!-- GLib idle fires -->
+  <rect x="638" y="444" width="214" height="70" rx="6" fill="#2a2030" stroke="#bb9af7" stroke-width="1.5"/>
+  <text fill="#bb9af7" font-size="9" font-weight="bold">
+    <tspan x="648" y="462">GLib idle fires (pri 200)</tspan>
+  </text>
+  <text fill="#c0caf5" font-size="9">
+    <tspan x="648" y="480">BUG 3: reads POISONED cache</tspan>
+    <tspan x="648" dy="14">→ dpkg --install payload.deb</tspan>
+    <tspan x="648" dy="14">→ postinst runs as ROOT</tspan>
+  </text>
+
+  <!-- Result: SUID bash -->
+  <rect x="340" y="530" width="220" height="40" rx="6" fill="#1a2e1e" stroke="#9ece6a" stroke-width="2"/>
+  <text x="450" y="555" text-anchor="middle" fill="#9ece6a" font-size="12" font-weight="bold">/tmp/.suid_bash (mode 4755)</text>
+
+  <line x1="745" y1="514" x2="560" y2="540" stroke="#9ece6a" stroke-width="1.5" marker-end="url(#a5g)"/>
+  <line x1="340" y1="550" x2="252" y2="578" stroke="#9ece6a" stroke-width="1.5" marker-end="url(#a5g)"/>
+
+  <!-- Step 5: Execute SUID shell -->
+  <rect x="48" y="570" width="204" height="50" rx="6" fill="#1a2e1e" stroke="#9ece6a" stroke-width="2"/>
+  <text x="150" y="590" text-anchor="middle" fill="#9ece6a" font-size="11" font-weight="bold">5. /tmp/.suid_bash -p</text>
+  <text x="150" y="608" text-anchor="middle" fill="#9ece6a" font-size="10">euid=0 → ROOT SHELL</text>
+
+  <!-- Timeline annotation -->
+  <rect x="310" y="140" width="120" height="24" rx="4" fill="#283457"/>
+  <text x="370" y="157" text-anchor="middle" fill="#7dcfff" font-size="10">t = 0ms</text>
+
+  <rect x="310" y="268" width="120" height="24" rx="4" fill="#283457"/>
+  <text x="370" y="285" text-anchor="middle" fill="#7dcfff" font-size="10">t = ~10ms</text>
+
+  <rect x="310" y="350" width="120" height="24" rx="4" fill="#3b2030"/>
+  <text x="370" y="367" text-anchor="middle" fill="#f7768e" font-size="10">t = ~11ms</text>
+
+  <rect x="310" y="454" width="120" height="24" rx="4" fill="#2a2030"/>
+  <text x="370" y="471" text-anchor="middle" fill="#bb9af7" font-size="10">t = ~12ms</text>
+
+  <!-- Bottom info -->
+  <rect x="30" y="650" width="840" height="36" rx="6" fill="#1e1f2e" stroke="#565f89" stroke-width="1"/>
+  <text fill="#565f89" font-size="11">
+    <tspan x="44" y="672">Prerequisites: local user account + PackageKit running (default on Ubuntu/Fedora desktop, Cockpit servers)</tspan>
+  </text>
+</svg>
