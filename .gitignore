@@ -1,0 +1,13 @@
+# Pack2TheRoot lab — gitignore
+*.log
+*.pcap
+*.core
+*.swp
+.DS_Store
+# Local docker artefacts
+.docker/
+# Editor junk
+.vscode/
+.idea/
+# Any local PoC work done after disclosure
+exploit-local/

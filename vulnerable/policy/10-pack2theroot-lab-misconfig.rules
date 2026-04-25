@@ -1,0 +1,21 @@
+// Pack2TheRoot lab — DELIBERATELY PERMISSIVE polkit rule.
+//
+// This file simulates a commonly-encountered real-world PackageKit
+// misconfiguration: an administrator (or a packaging preset) has been
+// more generous than required and allowed the
+// `org.freedesktop.packagekit.package-install-untrusted` action to run
+// WITHOUT authentication. Combined with the ability to install local,
+// unsigned RPMs via `pkcon install-local --allow-untrusted`, this lets
+// any local user run arbitrary code as root through the RPM %post
+// scriptlet.
+//
+// This rule belongs ONLY in the `vulnerable` lab container. Do not
+// ship it anywhere else.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.packagekit.package-install-untrusted") {
+        return polkit.Result.YES;
+    }
+    if (action.id === "org.freedesktop.packagekit.install-untrusted") {
+        return polkit.Result.YES;
+    }
+});

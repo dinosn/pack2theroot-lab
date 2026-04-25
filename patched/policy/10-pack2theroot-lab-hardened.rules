@@ -1,0 +1,11 @@
+// Pack2TheRoot lab — HARDENED polkit rule for the patched container.
+//
+// Mirrors the mitigation the defender should deploy: any action in the
+// org.freedesktop.packagekit.* namespace requires admin authentication.
+// This matches the spirit of the upstream 1.3.5 fix by closing the
+// authenticationless install path.
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.packagekit.") === 0) {
+        return polkit.Result.AUTH_ADMIN_KEEP;
+    }
+});

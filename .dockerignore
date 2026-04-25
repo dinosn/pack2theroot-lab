@@ -1,0 +1,6 @@
+README.md
+docs/
+.git/
+.gitignore
+*.log
+*.pcap

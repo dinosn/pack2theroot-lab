@@ -1,0 +1,1 @@
+# Drop a PackageKit-1.3.5*.rpm (or distro backport RPM) here and build with --build-arg USE_LOCAL_RPM=1
